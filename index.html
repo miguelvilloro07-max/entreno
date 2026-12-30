@@ -1,21 +1,48 @@
-<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; connect-src https://aewpbqfkqcjhcscnzkhk.supabase.co wss://aewpbqfkqcjhcscnzkhk.supabase.co; img-src 'self' data:; base-uri 'self'; form-action 'self'">
-<title>Mi Entreno</title><style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0}main{max-width:640px;margin:auto;padding:20px 16px 90px}
-h1{font-size:32px;margin:8px 0}.card{background:#1e293b;border-radius:18px;padding:18px;margin:14px 0}.muted{color:#94a3b8}
-input,select,textarea{width:100%;padding:12px;margin:6px 0 12px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:16px}
-button{background:#f97316;color:#fff;border:0;border-radius:999px;padding:12px 20px;font-weight:700;font-size:16px;cursor:pointer}
-button.sec{background:#334155}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ex{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:6px}
-.big{font-size:28px;font-weight:800;color:#fb923c}nav{position:fixed;bottom:0;left:0;right:0;background:#020617;display:flex;justify-content:space-around;padding:10px}
-nav button{background:none;color:#cbd5e1;padding:8px}nav button.on{color:#fb923c}.hidden{display:none}li{margin:8px 0}
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; connect-src https://aewpbqfkqcjhcscnzkhk.supabase.co wss://aewpbqfkqcjhcscnzkhk.supabase.co; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'self'">
+<title>Mi Entreno</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1220">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mi Entreno">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#0b1220;--card:#16213a;--card2:#1c2a47;--line:#2a3a5c;--txt:#f1f5f9;--mut:#94a3b8;--acc:#a3e635;--acc2:#f97316}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#1e3a2f 0,transparent 60%),radial-gradient(700px 400px at -10% 0,#3a2410 0,transparent 55%),var(--bg);color:var(--txt);min-height:100dvh}
+main{max-width:640px;margin:auto;padding:22px 16px 110px}
+header{display:flex;align-items:center;gap:14px;margin:6px 0 4px}
+.logo{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,var(--acc2),#ea580c);display:grid;place-items:center;box-shadow:0 10px 24px rgba(249,115,22,.35);flex:none}
+h1{font-size:30px;margin:0;letter-spacing:-.02em} .sub{color:var(--mut);margin:2px 0 0;font-size:14px}
+h2{font-size:18px;margin:0 0 12px} h3{margin:16px 0 4px}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:22px;padding:20px;margin:16px 0;box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.hero{background:linear-gradient(135deg,#14532d,#16213a 65%);border-color:#2f5d3a}
+.muted{color:var(--mut)} label{display:block;font-size:13px;font-weight:600;color:var(--mut)}
+input,select,textarea{width:100%;padding:13px 14px;margin:6px 0 14px;border-radius:14px;border:1px solid var(--line);background:#0d1628;color:#fff;font-size:16px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(163,230,53,.18)}
+button{background:linear-gradient(135deg,var(--acc),#65a30d);color:#132005;border:0;border-radius:999px;padding:14px 22px;font-weight:800;font-size:16px;cursor:pointer;min-height:50px;box-shadow:0 8px 20px rgba(163,230,53,.25)}
+button:active{transform:scale(.98)} button.sec{background:#24365a;color:var(--txt);box-shadow:none}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px} .ex{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:8px}
+.big{font-size:34px;font-weight:900;color:var(--acc);margin:4px 0 10px;letter-spacing:-.02em}
+ul{list-style:none;padding:0;margin:0} li{padding:12px 0;border-bottom:1px solid var(--line);line-height:1.45} li:last-child{border-bottom:0}
+nav{position:fixed;bottom:0;left:0;right:0;background:rgba(8,13,24,.92);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:10}
+nav button{background:none;box-shadow:none;color:var(--mut);padding:6px 10px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:700;border-radius:14px;min-height:54px}
+nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--acc);background:rgba(163,230,53,.1)}
+.hidden{display:none!important} #chart svg{background:#0d1628;border:1px solid var(--line);border-radius:16px;padding:8px}
 </style></head><body><main>
-<h1>🏋️ Mi Entreno</h1><p class="muted">Gimnasio, pista y peso corporal. Llega fino al partido.</p>
+<header><div class="logo"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg></div>
+<div><h1>Mi Entreno</h1><p class="sub">Gimnasio, pista y peso corporal. Llega fino al partido.</p></div></header>
 <section id="auth" class="card"><h2>Entra o crea tu cuenta</h2>
 <label>Correo<input id="email" type="email" autocomplete="email"></label>
 <label>Contraseña<input id="pass" type="password" autocomplete="current-password"></label>
 <button id="login">Entrar</button> <button id="signup" class="sec">Crear cuenta</button><p id="authmsg" class="muted"></p></section>
 <div id="app" class="hidden">
-<section data-page="hoy"><div class="card"><h2>Próximo partido</h2><p id="match" class="big"></p>
+<section data-page="hoy"><div class="card hero"><h2>Próximo partido</h2><p id="match" class="big"></p>
 <label>Fecha<input id="matchdate" type="date" value="2027-01-10"></label><p class="muted">En casa vs La Salle Montemolín</p></div>
 <div class="card"><h2>Tu semana</h2><p id="summary"></p></div></section>
 <section data-page="nueva" class="hidden"><div class="card"><h2>Registrar sesión</h2>
@@ -28,10 +55,15 @@ nav button{background:none;color:#cbd5e1;padding:8px}nav button.on{color:#fb923c
 <div class="card"><h2>Marcas personales</h2><ul id="prs"></ul></div></section>
 <section data-page="peso" class="hidden"><div class="card"><h2>Peso corporal</h2>
 <div class="row"><label>Fecha<input id="wfecha" type="date"></label><label>Peso (kg)<input id="wpeso" type="number" step="0.1"></label></div>
-<button id="wsave">Guardar peso</button><div id="chart"></div><ul id="wlist"></ul></div>
+<button id="wsave">Guardar peso</button><div id="chart" style="margin-top:14px"></div><ul id="wlist"></ul></div>
 <button id="out" class="sec">Cerrar sesión</button></section>
 </div></main>
-<nav id="nav" class="hidden"><button data-p="hoy" class="on">Hoy</button><button data-p="nueva">Nueva</button><button data-p="historial">Historial</button><button data-p="peso">Peso</button></nav>
+<nav id="nav" class="hidden">
+<button data-p="hoy" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Hoy</button>
+<button data-p="nueva"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Nueva</button>
+<button data-p="historial"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Historial</button>
+<button data-p="peso"><svg viewBox="0 0 24 24"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M7 15l4-5 3 3 5-7"/></svg>Peso</button>
+</nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 const sb=supabase.createClient('https://aewpbqfkqcjhcscnzkhk.supabase.co','sb_publishable_r59xCGOcQ8Lk3tbJavLQlw_x8Wg8GVE');
 const $=id=>document.getElementById(id);const today=new Date().toISOString().slice(0,10);
@@ -67,7 +99,9 @@ $('prs').innerHTML=Object.entries(pr).sort((a,b)=>b[1]-a[1]).map(([e,k])=>`<li><
 $('wlist').innerHTML=(bw||[]).slice().reverse().map(w=>`<li>${w.fecha}: <b>${w.peso_kg} kg</b></li>`).join('');
 if(bw&&bw.length>1){const v=bw.map(w=>+w.peso_kg),mn=Math.min(...v)-1,mx=Math.max(...v)+1;
 const pts=v.map((y,i)=>`${i/(v.length-1)*300},${90-(y-mn)/(mx-mn)*80}`).join(' ');
-$('chart').innerHTML=`<svg viewBox="0 0 300 100" width="100%"><polyline fill="none" stroke="#fb923c" stroke-width="3" points="${pts}"/></svg>`}}
+$('chart').innerHTML=`<svg viewBox="0 0 300 100" width="100%"><polyline fill="none" stroke="#a3e635" stroke-width="3" points="${pts}"/></svg>`}}
 async function show(){$('auth').classList.add('hidden');$('app').classList.remove('hidden');$('nav').classList.remove('hidden');load()}
 sb.auth.getSession().then(({data})=>{if(data.session)show()});
+
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 </script></body></html>
