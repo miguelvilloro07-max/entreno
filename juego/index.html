@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>La Colonia — Hormigas y Cubos</title>
+<meta name="theme-color" content="#2e7d5b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(180deg,#bfe8d2,#eaf7ee 45%,#fff6df);color:#234;min-height:100dvh}
+main{max-width:520px;margin:0 auto;padding:16px 14px 28px}
+h1{margin:4px 0 2px;font-size:34px;color:#1d5c40}
+.sub{margin:0 0 14px;color:#4a6b5a}
+.card{background:#ffffffcc;border-radius:22px;padding:16px;box-shadow:0 8px 24px #2e7d5b22}
+.levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.level{border:0;border-radius:16px;padding:14px 8px;background:#fff;font-size:16px;font-weight:700;color:#1d5c40;box-shadow:0 4px 12px #0001;cursor:pointer;min-height:76px}
+.level small{display:block;font-weight:500;color:#789;margin-top:4px}
+.level:disabled{opacity:.45}
+.stars{color:#f5a623;letter-spacing:2px}
+#game{display:none}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.top h2{flex:1;margin:0;font-size:22px;color:#1d5c40}
+button.act{border:0;border-radius:999px;padding:12px 18px;font-size:16px;font-weight:700;background:#2e7d5b;color:#fff;cursor:pointer;min-height:48px}
+button.ghost{background:#fff;color:#1d5c40;box-shadow:0 3px 10px #0001}
+#boardWrap{position:relative;background:#fff8;border-radius:22px;padding:14px;box-shadow:inset 0 0 0 2px #2e7d5b22}
+#board{display:grid;gap:3px;justify-content:center}
+.cube{width:min(9vw,42px);aspect-ratio:1;border-radius:22%;box-shadow:inset 0 -4px 0 #0002,inset 0 3px 0 #fff6;transition:transform .15s,opacity .15s}
+.cube.empty{background:transparent;box-shadow:none}
+.cube.gone{transform:scale(0);opacity:0}
+#ants{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.ant{position:absolute;width:14px;height:14px;margin:-7px;border-radius:50%;background:#333;box-shadow:0 0 0 3px #3333}
+.ant::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--c)}
+#slots{display:flex;gap:8px;justify-content:center;margin:14px 0 6px}
+.slot{flex:1;max-width:84px;min-height:58px;border:3px dashed #2e7d5b55;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#ffffff88;font-weight:800}
+.slot.full{border-style:solid}
+.slot small{font-weight:600;color:#567}
+#stacks{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.stack{flex:1;max-width:92px;display:flex;flex-direction:column;gap:6px}
+.box{border:0;border-radius:16px;padding:12px 4px;color:#fff;font-weight:900;font-size:20px;cursor:pointer;box-shadow:0 5px 0 #0003;min-height:62px}
+.box small{display:block;font-size:11px;font-weight:700;opacity:.9}
+.box.next{opacity:.45;min-height:38px;font-size:14px;box-shadow:none;cursor:default}
+.box:active{transform:translateY(3px)}
+#msg{text-align:center;min-height:24px;font-weight:700;color:#1d5c40;margin:8px 0}
+.overlay{display:none;position:fixed;inset:0;background:#123c2acc;align-items:center;justify-content:center;padding:20px;z-index:5}
+.overlay .card{text-align:center;max-width:360px;width:100%}
+.overlay h2{margin-top:0;color:#1d5c40}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.hint{color:#5a7567;font-size:14px;line-height:1.45}
+</style></head><body><main>
+<section id="menu">
+<h1>🐜 La Colonia</h1>
+<p class="sub">Hormigas y cubos de colores. Sin anuncios, sin compras.</p>
+<div class="card"><p class="hint">Toca una caja: sus hormigas salen en fila y se llevan los cubos de su color que se alcanzan desde fuera del dibujo. Tienes <b>5 huecos</b> de espera: si se llenan de cajas que ya no pueden avanzar, la colonia se atasca.</p>
+<div class="levels" id="levels"></div></div>
+</section>
+<section id="game">
+<div class="top"><button class="act ghost" id="back">← Niveles</button><h2 id="title"></h2><button class="act ghost" id="restart">↻</button></div>
+<div id="boardWrap"><div id="board"></div><div id="ants"></div></div>
+<div id="slots"></div>
+<div id="msg"></div>
+<div id="stacks"></div>
+</section>
+</main>
+<div class="overlay" id="overlay"><div class="card">
+<h2 id="ovTitle"></h2><p id="ovText"></p><p class="stars" id="ovStars" style="font-size:30px"></p>
+<div class="row"><button class="act ghost" id="ovMenu">Niveles</button><button class="act" id="ovMain"></button></div>
+</div></div>
+<script>
+const LEVELS=[{"name": "Corazón", "rows": [".RR...RR.", "RRRR.RRRR", "RPPRRRRRR", "RPPRRRRRR", ".RRRRRRR.", ".RRRRRRR.", "..RRRRR..", "...RRR...", "....R...."], "stacks": [[{"color": "R", "count": 12}, {"color": "P", "count": 4}], [{"color": "R", "count": 12}, {"color": "R", "count": 2}], [{"color": "R", "count": 12}], [{"color": "R", "count": 11}]]}, {"name": "Estrella", "rows": ["....Y....", "....Y....", "...YYY...", "YYYYYYYYY", ".YYYYYYY.", "..YYYYY..", "..YY.YY..", ".YY...YY.", "YY.....YY"], "stacks": [[{"color": "Y", "count": 9}, {"color": "Y", "count": 2}], [{"color": "Y", "count": 9}], [{"color": "Y", "count": 9}], [{"color": "Y", "count": 9}]]}, {"name": "Manzana", "rows": ["....G....", "...GG....", "..RRRRR..", ".RWRRRRR.", "RRRRRRRRR", "RRRRRRRRR", "RRRRRRRRR", ".RRRRRRR.", "..RR.RR.."], "stacks": [[{"color": "R", "count": 9}, {"color": "R", "count": 9}], [{"color": "R", "count": 9}, {"color": "R", "count": 4}], [{"color": "R", "count": 9}, {"color": "G", "count": 3}], [{"color": "R", "count": 9}, {"color": "W", "count": 1}]]}, {"name": "Balón", "rows": ["..OOOOO..", ".OWOOOOO.", "OOOOOOOOO", "OOOOWOOOO", "OOOOOOOOO", "OOOOOOOOO", "OOOOOOOOO", ".OOOOOOO.", "..OOOOO.."], "stacks": [[{"color": "O", "count": 9}, {"color": "O", "count": 9}, {"color": "W", "count": 2}], [{"color": "O", "count": 9}, {"color": "O", "count": 9}], [{"color": "O", "count": 9}, {"color": "O", "count": 9}], [{"color": "O", "count": 9}, {"color": "O", "count": 4}]]}, {"name": "Casa", "rows": ["....R....", "...RRR...", "..RRRRR..", ".RRRRRRR.", "WWWWWWWWW", "WWBBBWWWW", "WWBWBWWWW", "WWBBBWWWW", "WWWWWWWWW"], "stacks": [[{"color": "W", "count": 7}, {"color": "R", "count": 7}, {"color": "R", "count": 2}], [{"color": "W", "count": 7}, {"color": "W", "count": 7}, {"color": "W", "count": 2}], [{"color": "W", "count": 7}, {"color": "B", "count": 7}, {"color": "B", "count": 1}], [{"color": "W", "count": 7}, {"color": "R", "count": 7}]]}, {"name": "Pez", "rows": ["....BBBB.", "..BBBBBBB", ".BBWBBBBB", "BBBBBBBBY", "BBBBBBBB.", ".BBBBBB..", "..BB.BB.."], "stacks": [[{"color": "B", "count": 7}, {"color": "B", "count": 7}, {"color": "Y", "count": 1}], [{"color": "B", "count": 7}, {"color": "B", "count": 7}], [{"color": "B", "count": 7}, {"color": "B", "count": 2}], [{"color": "B", "count": 7}, {"color": "W", "count": 1}]]}, {"name": "Flor", "rows": ["..P.P.P..", ".PPPPPPP.", "PPYYYYYPP", ".PYOOOYP.", "PPYYYYYPP", ".PPPPPPP.", "....G....", "...GGG...", "....G...."], "stacks": [[{"color": "P", "count": 7}, {"color": "Y", "count": 5}], [{"color": "P", "count": 7}, {"color": "G", "count": 4}], [{"color": "P", "count": 7}, {"color": "O", "count": 3}], [{"color": "Y", "count": 7}, {"color": "G", "count": 1}], [{"color": "P", "count": 6}]]}, {"name": "Cohete", "rows": ["....R....", "...RRR...", "...RWR...", "..RRRRR..", "..RRRRR..", ".ORRRRRO.", "OO.RRR.OO", "O..YYY..O", "...Y.Y..."], "stacks": [[{"color": "R", "count": 7}, {"color": "R", "count": 3}], [{"color": "R", "count": 7}, {"color": "O", "count": 1}], [{"color": "O", "count": 7}, {"color": "W", "count": 1}], [{"color": "R", "count": 7}], [{"color": "Y", "count": 5}]]}, {"name": "Mariposa", "rows": ["PP.....PP", "PPP...PPP", "PPPP.PPPP", ".PPBBBPP.", "..PBBBP..", ".PPBBBPP.", "PPPP.PPPP", "PPP...PPP", "PP.....PP"], "stacks": [[{"color": "P", "count": 7}, {"color": "P", "count": 7}], [{"color": "P", "count": 7}, {"color": "B", "count": 7}], [{"color": "P", "count": 7}, {"color": "P", "count": 4}], [{"color": "P", "count": 7}, {"color": "B", "count": 2}], [{"color": "P", "count": 7}]]}, {"name": "Árbol", "rows": ["....G....", "...GGG...", "..GGGGG..", ".GGGGGGG.", "GGGGGGGGG", ".GGGGGGG.", "....N....", "....N....", "...NNN..."], "stacks": [[{"color": "G", "count": 6}, {"color": "N", "count": 5}], [{"color": "G", "count": 6}, {"color": "G", "count": 2}], [{"color": "G", "count": 6}], [{"color": "G", "count": 6}], [{"color": "G", "count": 6}]]}, {"name": "Barco", "rows": ["....W....", "....WW...", "....WWW..", "....W....", "..NNNNNN.", ".NNNNNNN.", "NNNNNNNNN", ".BBBBBBB.", "..BBBBB.."], "stacks": [[{"color": "N", "count": 6}, {"color": "B", "count": 6}], [{"color": "N", "count": 6}, {"color": "N", "count": 4}], [{"color": "N", "count": 6}, {"color": "W", "count": 1}], [{"color": "B", "count": 6}], [{"color": "W", "count": 6}]]}, {"name": "Castillo", "rows": ["G.G...G.G", "GGGGGGGGG", "GGGGGGGGG", "GGWWWWWGG", "GGWBBBWGG", "GGWBWBWGG", "GGWBBBWGG", "GGGGGGGGG", "GGGGGGGGG"], "stacks": [[{"color": "G", "count": 6}, {"color": "G", "count": 6}, {"color": "B", "count": 5}], [{"color": "G", "count": 6}, {"color": "G", "count": 6}, {"color": "W", "count": 6}], [{"color": "G", "count": 6}, {"color": "W", "count": 6}, {"color": "B", "count": 3}], [{"color": "G", "count": 6}, {"color": "G", "count": 6}, {"color": "G", "count": 2}], [{"color": "G", "count": 6}, {"color": "G", "count": 6}]]}, {"name": "Gato", "rows": ["O.......O", "OO.....OO", "OOOOOOOOO", "OWOOOOOWO", "OOOOOOOOO", "OOOOPOOOO", ".OOOOOOO.", "..OOOOO.."], "stacks": [[{"color": "O", "count": 6}, {"color": "O", "count": 6}, {"color": "P", "count": 1}], [{"color": "O", "count": 6}, {"color": "O", "count": 6}], [{"color": "O", "count": 6}, {"color": "O", "count": 6}], [{"color": "O", "count": 6}, {"color": "O", "count": 3}], [{"color": "O", "count": 6}, {"color": "W", "count": 2}]]}, {"name": "Helado", "rows": ["..PPPPP..", ".PWPPPP..", "PPPPPPPPP", ".PPPPPPP.", "..NNNNN..", "...NNN...", "....N....", "....N...."], "stacks": [[{"color": "P", "count": 6}, {"color": "N", "count": 4}], [{"color": "P", "count": 6}, {"color": "P", "count": 2}], [{"color": "P", "count": 6}, {"color": "W", "count": 1}], [{"color": "P", "count": 6}], [{"color": "N", "count": 6}]]}];
+const COLORS={R:'#e64545',P:'#f28bb4',Y:'#f5c542',G:'#43b581',B:'#3d8bfd',O:'#f28c28',W:'#f7f7f2',N:'#8a5a33'};
+const NAMES={R:'rojas',P:'rosas',Y:'amarillas',G:'verdes',B:'azules',O:'naranjas',W:'blancas',N:'marrones'};
+let progress=JSON.parse(localStorage.getItem('la-colonia')||'{"unlocked":1,"stars":{}}');
+let cur=0,grid=[],stacks=[],slots=[null,null,null,null,null],busy=false,startAt=0,moves=0,over=false;
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem('la-colonia',JSON.stringify(progress))}
+function renderMenu(){
+ $('menu').style.display='block';$('game').style.display='none';$('overlay').style.display='none';
+ $('levels').innerHTML=LEVELS.map((l,i)=>{
+  const st=progress.stars[i]||0, locked=i>=progress.unlocked;
+  return `<button class="level" ${locked?'disabled':''} onclick="start(${i})">${locked?'🔒':(i+1)}<small>${l.name}</small><span class="stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</span></button>`}).join('');
+}
+function start(i){
+ cur=i;const l=LEVELS[i];
+ grid=l.rows.map(r=>r.split(''));
+ stacks=l.stacks.map(s=>s.map(b=>({...b})));
+ slots=[null,null,null,null,null];busy=false;over=false;moves=0;startAt=Date.now();
+ $('menu').style.display='none';$('game').style.display='block';$('overlay').style.display='none';
+ $('title').textContent=`Nivel ${i+1} · ${l.name}`;$('msg').textContent='Toca una caja para soltar sus hormigas';
+ render();
+}
+function reachable(){
+ const h=grid.length,w=grid[0].length,seen=new Set(),st=[];
+ for(let x=0;x<w;x++)st.push([x,0],[x,h-1]);
+ for(let y=0;y<h;y++)st.push([0,y],[w-1,y]);
+ while(st.length){const[x,y]=st.pop();const k=x+','+y;
+  if(seen.has(k)||x<0||y<0||x>=w||y>=h||grid[y][x]!=='.')continue;
+  seen.add(k);st.push([x+1,y],[x-1,y],[x,y+1],[x,y-1]);}
+ const out=[];
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  if(grid[y][x]==='.')continue;
+  if([[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>{const nx=x+dx,ny=y+dy;return nx<0||ny<0||nx>=w||ny>=h||seen.has(nx+','+ny)}))out.push([x,y]);
+ }
+ return out;
+}
+function render(){
+ const w=grid[0].length;
+ $('board').style.gridTemplateColumns=`repeat(${w},minmax(0,42px))`;
+ $('board').innerHTML=grid.map((row,y)=>row.map((c,x)=>`<div class="cube ${c==='.'?'empty':''}" id="c${x}-${y}" style="background:${COLORS[c]||'transparent'}"></div>`).join('')).join('');
+ $('slots').innerHTML=slots.map(s=>s?`<div class="slot full" style="background:${COLORS[s.color]}33;border-color:${COLORS[s.color]}">🐜 ${s.count}<small>${NAMES[s.color]}</small></div>`:'<div class="slot"></div>').join('');
+ $('stacks').innerHTML=stacks.map((st,si)=>`<div class="stack">${st.slice(0,3).map((b,bi)=>bi===0
+   ?`<button class="box" style="background:${COLORS[b.color]};color:${b.color==='W'||b.color==='Y'?'#445':'#fff'}" onclick="tap(${si})">🐜 ${b.count}<small>${NAMES[b.color]}</small></button>`
+   :`<div class="box next" style="background:${COLORS[b.color]}">${b.count}</div>`).join('')||'<div class="box next" style="background:#0001;color:#789">vacía</div>'}</div>`).join('');
+}
+async function tap(si){
+ if(over||!stacks[si].length)return;
+ const free=slots.indexOf(null);
+ if(free<0){$('msg').textContent='Los 5 huecos están ocupados';return}
+ slots[free]=stacks[si].shift();moves++;render();
+ if(!busy)process();
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function animateAnt(slotIdx,x,y,color){
+ const wrap=$('boardWrap').getBoundingClientRect(),cell=$(`c${x}-${y}`),slotEl=$('slots').children[slotIdx];
+ if(!cell||!slotEl)return;
+ const cr=cell.getBoundingClientRect(),sr=slotEl.getBoundingClientRect();
+ const ant=document.createElement('div');ant.className='ant';ant.style.setProperty('--c',COLORS[color]);
+ const x0=sr.left+sr.width/2-wrap.left,y0=sr.top-wrap.top+10,x1=cr.left+cr.width/2-wrap.left,y1=cr.top+cr.height/2-wrap.top;
+ ant.style.left=x0+'px';ant.style.top=y0+'px';$('ants').appendChild(ant);
+ await ant.animate([{transform:'translate(0,0)'},{transform:`translate(${x1-x0}px,${y1-y0}px)`}],{duration:170,easing:'ease-in-out'}).finished.catch(()=>{});
+ cell.classList.add('gone');
+ await ant.animate([{transform:`translate(${x1-x0}px,${y1-y0}px)`},{transform:'translate(0,0)'}],{duration:170,easing:'ease-in-out'}).finished.catch(()=>{});
+ ant.remove();
+}
+async function process(){
+ busy=true;
+ while(!over){
+  let acted=false;
+  for(let i=0;i<slots.length;i++){
+   const s=slots[i];if(!s)continue;
+   const cell=reachable().find(([x,y])=>grid[y][x]===s.color);
+   if(!cell)continue;
+   acted=true;
+   await animateAnt(i,cell[0],cell[1],s.color);
+   grid[cell[1]][cell[0]]='.';s.count--;
+   if(s.count<=0)slots[i]=null;
+   render();
+   break;
+  }
+  if(!acted)break;
+ }
+ busy=false;checkEnd();
+}
+function checkEnd(){
+ if(over)return;
+ const left=grid.flat().filter(c=>c!=='.').length;
+ if(left===0){over=true;win();return}
+ const reach=reachable();
+ const canMove=slots.some(s=>s&&reach.some(([x,y])=>grid[y][x]===s.color));
+ const anyBox=stacks.some(s=>s.length);
+ if(!canMove&&(!anyBox||slots.every(s=>s))){
+  over=true;
+  $('ovTitle').textContent='¡La colonia se ha atascado!';
+  $('ovText').textContent='Las cajas de los huecos ya no alcanzan cubos de su color. Prueba otro orden.';
+  $('ovStars').textContent='';$('ovMain').textContent='Reintentar';
+  $('ovMain').onclick=()=>start(cur);
+  $('overlay').style.display='flex';
+ }
+}
+function win(){
+ const secs=Math.round((Date.now()-startAt)/1000);
+ const stars=secs<75?3:secs<150?2:1;
+ progress.stars[cur]=Math.max(progress.stars[cur]||0,stars);
+ progress.unlocked=Math.max(progress.unlocked,Math.min(LEVELS.length,cur+2));save();
+ $('ovTitle').textContent='¡Dibujo despejado!';
+ $('ovText').textContent=`Nivel ${cur+1} completado en ${secs} segundos y ${moves} cajas.`;
+ $('ovStars').textContent='★'.repeat(stars)+'☆'.repeat(3-stars);
+ const last=cur>=LEVELS.length-1;
+ $('ovMain').textContent=last?'Volver a niveles':'Siguiente nivel';
+ $('ovMain').onclick=last?renderMenu:()=>start(cur+1);
+ $('overlay').style.display='flex';
+}
+$('back').onclick=renderMenu;$('restart').onclick=()=>start(cur);$('ovMenu').onclick=renderMenu;
+renderMenu();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>

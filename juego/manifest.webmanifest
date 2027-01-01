@@ -1,0 +1,17 @@
+{
+  "name": "La Colonia — Hormigas y Cubos",
+  "short_name": "La Colonia",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#eaf7ee",
+  "theme_color": "#2e7d5b",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
